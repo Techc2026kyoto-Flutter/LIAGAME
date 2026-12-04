@@ -1,0 +1,26 @@
+name: Supabase room integration
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'test/rooms_http.mjs'
+      - 'test/sql/**'
+      - '.github/workflows/rooms.yml'
+permissions:
+  contents: read
+jobs:
+  rooms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start isolated Auth, PostgREST and PostgreSQL
+        run: supabase start -x studio,imgproxy,edge-runtime,storage-api,realtime,logflare,vector,supavisor,mailpit
+      - name: Test timers and concurrent anonymous clients
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY|DB_URL)=')"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f test/sql/rooms.sql
+          API_URL="$API_URL" ANON_KEY="$ANON_KEY" node test/rooms_http.mjs
