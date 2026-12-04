@@ -1,15 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'room_home.dart';
 import 'top_screen.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  if (supabaseUrl.isNotEmpty && publishableKey.isNotEmpty) {
-    await Supabase.initialize(url: supabaseUrl, publishableKey: publishableKey);
-  }
-  runApp(const WhiteTopApp());
-}
+void main() => runApp(const WhiteTopApp());
 
 class WhiteTopApp extends StatelessWidget {
   const WhiteTopApp({super.key});
@@ -28,7 +20,17 @@ class WhiteTopApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: TopScreen.background,
       ),
-      home: const RoomHome(),
+      home: Builder(
+        builder: (context) => TopScreen(
+          // Replace these callbacks with navigation when the next screens exist.
+          onCreateRoom: () => ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('ルーム作成画面への接続予定です'))),
+          onJoinRoom: () => ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('ルーム参加画面への接続予定です'))),
+        ),
+      ),
     );
   }
 }

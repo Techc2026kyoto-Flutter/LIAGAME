@@ -13,7 +13,7 @@ void main() {
     expect(find.text('ルームに参加'), findsOneWidget);
     await tester.tap(find.text('ルームをつくる'));
     await tester.pump();
-    expect(find.text('Supabaseの接続設定が必要です'), findsOneWidget);
+    expect(find.text('ルーム作成画面への接続予定です'), findsOneWidget);
     await tester.tap(find.text('遊び方を見る'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
