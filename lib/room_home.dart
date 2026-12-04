@@ -39,6 +39,8 @@ class _RoomHomeState extends State<RoomHome> {
   }
 
   String? roomId;
+  bool fromInvite = false;
+  String? invitedRoomId;
 
   bool get configured => supabaseUrl.isNotEmpty && publishableKey.isNotEmpty;
 
@@ -58,6 +60,8 @@ class _RoomHomeState extends State<RoomHome> {
       if (roomId == null && invite != null) {
         joining = true;
         code.text = invite;
+        fromInvite = true;
+        invitedRoomId = Uri.base.queryParameters['room'];
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -82,8 +86,10 @@ class _RoomHomeState extends State<RoomHome> {
             await client.rpc(
                   'room_action',
                   params: {
-                    'action': op,
-                    'room_id_arg': roomId,
+                    'action': op == 'join' && fromInvite ? 'join_invite' : op,
+                    'room_id_arg': op == 'join' && fromInvite
+                        ? invitedRoomId
+                        : roomId,
                     'code_arg': value,
                   },
                 )
@@ -169,7 +175,10 @@ class _RoomHomeState extends State<RoomHome> {
         ? ''
         : Uri.base
               .replace(
-                queryParameters: {'code': data['code'] as String},
+                queryParameters: {
+                  'code': data['code'] as String,
+                  'room': data['room_id'] as String,
+                },
                 fragment: '',
               )
               .toString();
@@ -179,6 +188,7 @@ class _RoomHomeState extends State<RoomHome> {
           TopScreen(
             onCreateRoom: () => request('create'),
             onJoinRoom: () => setState(() {
+              fromInvite = false;
               joining = true;
               error = null;
             }),
@@ -204,6 +214,7 @@ class _RoomHomeState extends State<RoomHome> {
                 TextField(
                   enabled: blockedSeconds == 0,
                   controller: code,
+                  onChanged: (_) => fromInvite = false,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],

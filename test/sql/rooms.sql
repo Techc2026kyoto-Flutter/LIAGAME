@@ -41,5 +41,14 @@ begin
   update room_internal.rooms set empty_at=now()-interval '5 minutes' where id=rid;
   perform room_internal.sweep();
   assert public.room_action('state',rid)->>'error'='ROOM_CLOSED';
+  assert public.room_action('join',null,code)->>'error'='ROOM_CLOSED';
+  assert public.room_action('join_invite',null,code)->>'error'='ROOM_CLOSED';
+  -- Simulate code reuse and compare old URLs, current URLs and manual entry.
+  insert into room_internal.rooms(code) values(code) returning id into rid;
+  assert public.room_action('join_invite',(snapshot->>'room_id')::uuid,code)->>'error'='ROOM_CLOSED';
+  assert public.room_action('join_invite',null,code)->>'error'='ROOM_CLOSED';
+  assert public.room_action('join_invite',gen_random_uuid(),code)->>'error'='INVALID_CODE';
+  assert public.room_action('join_invite',rid,code)->>'room_id'=rid::text;
+  assert public.room_action('join',null,code)->>'room_id'=rid::text;
 end $$;
 rollback;

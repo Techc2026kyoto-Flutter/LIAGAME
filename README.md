@@ -1,4 +1,4 @@
-# white 匿名心理戦ゲーム
+﻿# white 匿名心理戦ゲーム
 
 Flutter Web と Supabase でルームを作成・管理します。
 
@@ -24,6 +24,7 @@ flutter run -d chrome --dart-define=SUPABASE_URL=http://127.0.0.1:54321 --dart-d
 |---|---|---|
 | create | なし | 6桁コードを発行し作成者が管理者になる |
 | join | code_arg | 入室または先着待機。同じ匿名ユーザーの再送は同じ席を返す |
+| join_invite | code_arg、room_id_arg | URL・QRから指定のルームに参加。旧URLはコードの再利用履歴があれば終了扱い |
 | state | room_id_arg | 自分の接続を更新し、最新状態を取得 |
 | start / end | room_id_arg | 管理者がゲームを開始・終了。開始には4人以上が必要 |
 | leave | room_id_arg | 正式退出、または待機取消 |
