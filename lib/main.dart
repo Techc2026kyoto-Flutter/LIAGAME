@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'room_flow.dart';
 import 'top_screen.dart';
 
 void main() => runApp(const WhiteTopApp());
@@ -22,15 +23,16 @@ class WhiteTopApp extends StatelessWidget {
       ),
       home: Builder(
         builder: (context) => TopScreen(
-          // Replace these callbacks with navigation when the next screens exist.
-          onCreateRoom: () => ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('ルーム作成画面への接続予定です'))),
-          onJoinRoom: () => ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('ルーム参加画面への接続予定です'))),
+          onCreateRoom: () => _openRoomFlow(context, create: true),
+          onJoinRoom: () => _openRoomFlow(context, create: false),
         ),
       ),
     );
+  }
+
+  void _openRoomFlow(BuildContext context, {required bool create}) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => RoomFlow(create: create)));
   }
 }
